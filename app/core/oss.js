@@ -165,7 +165,10 @@ var uploadAliyunOss = function(url, fileUrl, params, success, error){
     const uploadConfig = {
         bucketName: sts.bucket,  //your bucketName
         sourceFile: fileUrl, // local file path
-        ossFile: des // the file path uploaded to oss
+        ossFile: des, // the file path uploaded to oss
+        timeout: 180000, // 增加超时时间到3分钟
+        maxConcurrent: 3, // 最大并发数
+        partSize: 1024 * 1024 * 2 // 分片大小2MB
     };
 
 
