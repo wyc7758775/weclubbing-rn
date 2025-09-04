@@ -62,9 +62,4 @@ ios/AliyunVideoClient/
 ios/Pods/
 *.framework
 
-# Large binary files
-*.bundle
-*.ipa
-*.apk
-
 
