@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+	>
+	<ImageView
+			android:layout_width="fill_parent"
+			android:layout_height="fill_parent"
+			android:scaleType="fitXY"
+			android:src="@drawable/start_bg"/>
+	<RelativeLayout
+			android:id="@+id/linearParent"
+			android:layout_width = "fill_parent"
+			android:layout_height="300dp"
+			android:orientation="vertical"
+			android:gravity="center"
+	>
+		<ImageView
+				android:id="@+id/start_icon"
+				android:layout_width="wrap_content"
+				android:layout_height="120dp"
+				android:contentDescription="@null"
+				android:gravity="center"
+				android:scaleType="fitCenter"
+				android:src="@drawable/start_icon" />
+		<TextView
+				android:id="@+id/versionText"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:textColor="#ffffff"
+				android:textStyle="bold"
+				android:layout_alignBottom="@+id/start_icon"
+				android:layout_centerHorizontal="true"
+				android:text="@string/app_version"/>
+	</RelativeLayout>
+	<RelativeLayout
+			android:layout_width = "fill_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:gravity="bottom"
+			android:paddingBottom="30dp"
+	>
+		<ImageView
+				android:layout_width="wrap_content"
+				android:layout_height="48dp"
+				android:scaleType="fitCenter"
+				android:layout_centerHorizontal="true"
+				android:contentDescription="@null"
+				android:layout_alignParentBottom="true"
+				android:src="@drawable/start_tittle"
+		/>
+	</RelativeLayout>
+	
+
+</RelativeLayout>

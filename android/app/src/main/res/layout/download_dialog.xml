@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#00000000">
+
+    <RelativeLayout
+        android:layout_width="278dp"
+        android:layout_height="344dp"
+        android:background="#00000000">
+
+        <ImageView
+            android:layout_width="278dp"
+            android:layout_height="344dp"
+            android:contentDescription="@null"
+            android:gravity="center"
+            android:scaleType="centerCrop"
+            android:src="@drawable/download_bg" />
+
+        <TextView
+            android:id="@+id/download_dialog_version"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft='34dp'
+            android:layout_marginTop="60dp"
+            android:textColor="#ffffff"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <ScrollView
+            android:layout_width="278dp"
+            android:layout_height="150dp"
+            android:layout_marginTop="130dp"
+            android:background="#00000000"
+            android:scrollbars='none'>
+
+            <TextView
+                android:id="@+id/download_dialog_message"
+                android:layout_width="238dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="20dp"
+                android:layout_marginRight="20dp"
+                android:textColor="#323232"
+                android:textSize="16sp" />
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="260dp"
+            android:layout_height="50dp"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="12dp"
+            android:layout_marginLeft="9dp"
+            android:background="#00000000">
+
+            <Button
+                android:id="@+id/download_dialog_ignoreBotton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
+                android:text="@string/download_dialog_ignore"
+                android:textColor="#a0a0a0"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/download_dialog_updateBotton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@null"
+                android:text="@string/download_dialog_update"
+                android:textColor="#2f95fb"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </RelativeLayout>
+</LinearLayout>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical" android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingTop="16dp"
+        android:paddingHorizontal="16dp">
+
+        <TextView
+            android:id="@+id/user_agreement_tv_title"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="用户服务协议及隐私政策"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:id="@+id/user_agreement_tv_content"
+            android:textSize="13sp"
+            android:lineSpacingMultiplier="1.2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="亲爱的用户，感谢您信任并使用掌创人生！为了给您提供更优质的服务，掌创人生将会使用您的个人信息，一切信息仅用于为您提供服务，请您充分阅读并理解："/>
+
+        <LinearLayout
+            android:layout_marginTop="20dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center">
+            <TextView
+                android:id="@+id/user_agreement_tv_agreement"
+                android:textSize="12sp"
+                android:textColor="#2F95FB"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="《服务协议》"/>
+
+            <TextView
+                android:textSize="12sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="和"/>
+
+            <TextView
+                android:id="@+id/user_agreement_tv_privacy"
+                android:textSize="12sp"
+                android:textColor="#2F95FB"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="《隐私政策》"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

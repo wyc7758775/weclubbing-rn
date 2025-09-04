@@ -1,0 +1,44 @@
+<resources>
+
+	
+	<style name="AppTheme" parent="Theme.ReactNative.AppCompat.Light.NoActionBar.FullScreen">
+    <!-- Customize your theme here. -->
+	</style>
+    <style name="SplashScreen_SplashAnimation">
+        <item name="android:windowExitAnimation">@android:anim/fade_out</item>
+    </style>
+
+    <style name="SplashScreen_SplashTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowAnimationStyle">@style/SplashScreen_SplashAnimation</item>
+    </style>
+    <style name="SplashScreen_Fullscreen" parent="SplashScreen_SplashTheme">
+        <item name="android:windowFullscreen">true</item>
+    </style>
+
+    <style name="UploadDialog" parent="android:style/Theme.Dialog">
+        <item name="android:background">#00000000</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+    </style>
+    <!-- Base application theme. -->
+    <style name="ImageTranslucentTheme" parent="AppTheme">
+        <!-- Customize your theme here. -->
+        <item name="android:editTextBackground">@android:color/transparent</item>
+        <!-- Android 4.4 API 19 透明状态栏 -->
+        <item name="android:windowTranslucentStatus">true</item>
+        <!-- API21 Android 透明状态栏 -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+		<!-- 隐藏标题栏 -->
+		<item name="android:windowNoTitle">true</item>
+    </style>
+	<style name="dialog" parent="@android:style/Theme.Dialog">
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.82</item>
+    </style>
+</resources>

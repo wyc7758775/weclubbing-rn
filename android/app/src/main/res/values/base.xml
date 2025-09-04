@@ -1,0 +1,53 @@
+<resources>
+
+    <color name="base_title">#ff1372bc</color>
+
+    <drawable name="base_nav">#ffffff</drawable>
+    <drawable name="base_bg">#ffffff</drawable>
+    <drawable name="base_tab_line">#0ca6fe</drawable>
+
+    <string name="base_loading">加载中&#8230;</string>
+    <string name="base_cancel">取消</string>
+    <string name="base_empty">无图片</string>
+    <string name="base_is_exit">是否退出系统？</string>
+    <string name="base_ok">确定</string>
+    <string name="base_tips">提示</string>
+
+
+	<style name="base_app_theme" parent="@android:style/Theme">
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    
+    <style name="base_dialog" parent="android:style/Theme.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+    
+    <!-- 自定义loading dialog -->
+    <style name="base_loading_dialog" parent="android:style/Theme.Dialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowFrame">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+        <item name="android:backgroundDimEnabled">true</item>
+    </style>
+
+    <string name="download_dialog_ignore">忽略版本</string>
+    <string name="download_dialog_update">立即升级</string>
+    <string name="base_version_title">版本更新</string>
+    <string name="base_version_not_new">已是最新版本!</string>
+    <string name="base_version_error">检查版本失败!</string>
+    <string name="base_version_yes">确定</string>
+    <string name="base_version_no">取消</string>
+    <string name="base_version_download">下载</string>
+    <string name="base_version_download_error">下载失败!</string>
+</resources>

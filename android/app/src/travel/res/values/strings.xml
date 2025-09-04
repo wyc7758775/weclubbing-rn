@@ -1,0 +1,6 @@
+﻿<resources>
+    <string name="app_name">骆越广西</string>
+    <string name="app_version">0.0.1</string>
+    <string name="upload_ok">更新</string>
+	<string name="wxAppId">wx246e390b10582c44</string>
+</resources>

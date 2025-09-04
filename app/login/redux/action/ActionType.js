@@ -1,0 +1,5 @@
+export const USER_INFO = 'user_info'
+export const USER_SWITCH_MODE = 'user_switch_mode'
+export const MERCHANT_INFO = 'merchant_info'
+export const USER_SETTLEMENT_SUM = 'user_settlement_sum'
+export const CART_COUNT = 'cart_count'

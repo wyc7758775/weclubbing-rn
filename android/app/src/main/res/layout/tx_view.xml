@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.tencent.rtmp.ui.TXCloudVideoView
+    android:id="@+id/pusher_tx_cloud_view"
+    android:tag="tx_cloud_video_view_tag"
+    android:layout_width="fill_parent"
+    android:layout_height="fill_parent"
+    android:layout_gravity = "center"
+    android:background="#000000"
+    xmlns:android="http://schemas.android.com/apk/res/android" />

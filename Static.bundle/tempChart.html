@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <title>ECharts</title>
+  <style>
+    * {
+      -webkit-touch-callout: none;
+      /*系统默认菜单被禁用*/
+      -webkit-user-select: none;
+      /*webkit浏览器*/
+      -khtml-user-select: none;
+      /*早起浏览器*/
+      -moz-user-select: none;
+      /*火狐浏览器*/
+      -ms-user-select: none;
+      /*IE浏览器*/
+      user-select: none;
+      /*用户是否能够选中文本*/
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .defaultFont {
+      color: #082841;
+      font-size: 14px;
+    }
+
+    .count {
+      font-size: 20px;
+      color: #2f95fb;
+      font-weight: 900;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cyclo-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 36px;
+    }
+
+    .cyclo-title .line {
+      width: 60px;
+      height: 2px;
+      opacity: 0.5;
+      border-radius: 1px;
+      background: linear-gradient(90deg, #2f95fb, rgba(0, 128, 255, 0.00) 71%);
+    }
+
+    .cyclo-title .lineLeft {
+      transform: rotate(180deg);
+    }
+
+    .cyclo-title .name {
+      margin-left: 20px;
+      margin-right: 20px;
+    }
+
+    .cyclo-title .name .count {
+      color: #2f95fb;
+      font-size: 18px;
+    }
+
+    .cyclo-title .name .subtitle {
+      color: #082841;
+      font-size: 14px;
+    }
+
+    .echartBox {
+      width: 343px;
+      height: 267px;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .nav-btn {
+      position: absolute;
+      top: 270px;
+      width: 230px;
+      border-radius: 18px;
+      height: 36px;
+      font-size: 12px;
+      box-shadow: 0px 3px 16px 0px rgba(190, 212, 230, 0.50);
+      text-align: center;
+      line-height: 36px;
+      background-color: white;
+      color: #083658;
+      transition: all 0.3s;
+    }
+
+    .nav-btn:active {
+      box-shadow: 0px 2px 2px 0px rgba(190, 212, 230, 0.50);
+    }
+  </style>
+</head>
+
+<body leftmargin=0 topmargin=0 οncοntextmenu='return false' οndragstart='return false' onselectstart='return false'
+  οnselect='document.selection.empty()' οncοpy='document.selection.empty()' onbeforecopy='return false'
+  οnmοuseup='document.selection.empty()'>
+
+  <header class="title">
+    <span class="defaultFont">覆盖全国</span>
+    <span class="count" id="provinceNumber">0</span>
+    <span class="defaultFont">个省市县，遍布</span>
+    <span class="count" id="pointNumber">0</span>
+    <span class="defaultFont">个经营点</span>
+  </header>
+
+  <main>
+    <section class="map-box">
+      <div id="map-main" class="echartBox"></div>
+      <div id="testDom" class="nav-btn" onclick="sendEventToReactNative()">更多经营点</div>
+    </section>
+    <section class="cycol-box">
+      <div class="cyclo-title">
+        <div class="line lineLeft"></div>
+        <div class="name">
+          <span class="count" id="projectNumber">0</span>
+          <span class="subtitle">大经营范围</span>
+        </div>
+        <div class="line lineRight"></div>
+      </div>
+      <div id="cyclo-main" class="echartBox"></div>
+    </section>
+
+
+  </main>
+
+  <script src="http://ajax.microsoft.com/ajax/jquery/jquery-1.4.4.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.0.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js?v=1598903772045"></script>
+  <script>
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden' // 手机版设置这个
+    
+    const state = {
+      mainStorePoint: [119.4543, 25.9222],
+      initPoints: [],
+      initData: [],
+      projectChant: ['项目一', '项目二', '项目三'],
+      projectItemData: [
+        { value: 335, name: '项目一' },
+        { value: 310, name: '项目二' },
+        { value: 234, name: '项目三' }
+      ]
+    }
+
+    function init(data) {
+      let currentData = JSON.parse(JSON.stringify(data))
+      innerDataHandle(currentData)
+      valuationVariate(currentData)
+      startShowChart()
+    }
+
+    function innerDataHandle(data) {
+      const { navName, provinceNumber, pointNumber, projectNumber } = data
+      innerDataToHtml('testDom', navName)
+      innerDataToHtml('provinceNumber', provinceNumber)
+      innerDataToHtml('pointNumber', pointNumber)
+      innerDataToHtml('projectNumber', projectNumber)
+
+      isShowCircleBox(projectNumber)
+    }
+
+    function isShowCircleBox(e) {
+      const circleBox = document.querySelector('.cycol-box')
+      if (!e) {
+        circleBox.style.display = 'none'
+      }
+    }
+
+    function valuationVariate(data) {
+      const { mainStorePoint, branchStorePoint, branchStoreItem, projectChant, projectItemData } = data
+      state.mainStorePoint = mainStorePoint
+      state.initPoints = branchStorePoint
+      state.initData = branchStoreItem
+      state.projectChant = projectChant
+      state.projectItemData = projectItemData
+    }
+
+    function innerDataToHtml(el, value) {
+      document.getElementById(el).innerHTML = value
+    }
+
+    function sendEventToReactNative() {
+      if (window.postMessage) {
+        window.postMessage(JSON.stringify({ type: 'navRouter', message: "大兄弟！跳转吧" }))
+      }
+    }
+
+    function startShowChart() {
+      startCycloChart()
+      startMapChart()
+    }
+
+    function startMapChart() {
+      const myChart = echarts.init(document.getElementById('map-main'))
+      const uploadedDataURL = './data.json'
+      let points = state.initPoints
+      myChart.showLoading()
+      $.getJSON(uploadedDataURL, function (geoJson) {
+        echarts.registerMap('china', geoJson)
+        myChart.hideLoading();
+        option = {
+          backgroundColor: 'white',
+          geo: {
+            map: 'china',
+            aspectScale: 0.75, //长宽比
+            zoom: 1.1,
+            roam: false,
+            itemStyle: {
+              normal: {
+                areaColor: {
+                  type: 'radial',
+                  x: 0.5,
+                  y: 0.5,
+                  r: 0.8,
+                  colorStops: [{
+                    offset: 0,
+                    color: '#09132c' // 0% 处的颜色
+                  }, {
+                    offset: 1,
+                    color: '#274d68' // 100% 处的颜色
+                  }],
+                  globalCoord: true // 缺省为 false
+                },
+                shadowColor: 'rgba(58,115,192, 0.5)',
+                shadowOffsetX: 10,
+                shadowOffsetY: 11
+              },
+              emphasis: {
+                areaColor: '#2AB8FF',
+                borderWidth: 0,
+                color: 'green',
+                label: {
+                  show: false
+                }
+              }
+            },
+            regions: [{
+              name: '南海诸岛',
+              itemStyle: {
+                areaColor: 'rgba(0, 10, 52, 1)',
+                borderColor: 'rgba(0, 10, 52, 1)',
+                normal: {
+                  opacity: 0,
+                  label: {
+                    show: false,
+                    color: "#009cc9",
+                  }
+                }
+              },
+            }],
+          },
+          series: [{
+            type: 'map',
+            roam: false,
+            label: {
+              normal: {
+                show: true,
+                textStyle: {
+                  color: '#fff',
+                  fontSize: 8
+                }
+              },
+              emphasis: {
+                textStyle: {
+                  color: 'rgb(183,185,14)'
+                }
+              }
+            },
+            itemStyle: {
+              normal: {
+                // borderColor: 'rgb(147, 235, 248)',
+                borderColor: 'rgb(108, 180, 226)',
+                borderWidth: 1,
+                areaColor: {
+                  type: 'radial',
+                  x: 0.5,
+                  y: 0.5,
+                  r: 0.8,
+                  colorStops: [{
+                    offset: 0,
+                    color: 'rgb(23, 26, 77)' // 0% 处的颜色
+                  }, {
+                    offset: 1,
+                    color: 'rgb(43, 47, 80)' // 100% 处的颜色
+                  }],
+                  globalCoord: true // 缺省为 false
+                },
+              },
+              emphasis: {
+                areaColor: 'rgb(46,229,206)',
+                borderWidth: 0.1
+              }
+            },
+            zoom: 1.1,
+            map: 'china' //使用
+          }, {
+            type: 'effectScatter',
+            coordinateSystem: 'geo',
+            showEffectOn: 'render',
+            zlevel: 1,
+            rippleEffect: {
+              period: 15,
+              scale: 4,
+              brushType: 'fill'
+            },
+            hoverAnimation: true,
+            label: {
+              normal: {
+                formatter: '{b}',
+                position: 'right',
+                offset: [15, 0],
+                color: '#1DE9B6',
+                show: true
+              },
+            },
+            itemStyle: {
+              normal: {
+                color: '#1DE9B6',
+                shadowBlur: 10,
+                shadowColor: '#333'
+              }
+            },
+            symbolSize: 12,
+            data: points
+          },
+          {
+            type: 'lines',
+            zlevel: 2,
+            effect: {
+              show: true,
+              period: 2, //箭头指向速度，值越小速度越快
+              trailLength: 0.1, //特效尾迹长度[0,1]值越大，尾迹越长重
+              symbol: 'arrow', //箭头图标
+              symbolSize: 4, //图标大小
+            },
+            lineStyle: {
+              normal: {
+                color: '#1DE9B6',
+                width: 1, //线条宽度
+                opacity: 0.1, //尾迹线条透明度
+                curveness: .3 //尾迹线条曲直度
+              }
+            },
+            data: state.initData
+          }
+          ]
+        }
+        myChart.setOption(option, true)
+      })
+    }
+
+    function startCycloChart() {
+      const cycloChart = echarts.init(document.getElementById('cyclo-main'))
+      cycloChart.showLoading()
+      const option = {
+        tooltip: {
+          show: false,
+          trigger: 'item',
+          formatter: '{a} <br/>{b}: {c} ({d}%)',
+          textStyle: {
+            color: '#082841',
+            fontSize: 12
+          }
+        },
+        legend: {
+          type: 'scroll',
+          left: 'center',
+          bottom: 'bottom',
+          data: [...state.projectChant]
+        },
+
+        series: [
+          {
+            name: '项目',
+            type: 'pie',
+            radius: ['50%', '70%'],
+            avoidLabelOverlap: false,
+            label: {
+              show: false,
+              position: 'center'
+            },
+            emphasis: {
+              label: {
+                show: true,
+                fontSize: '12',
+                fontWeight: 'bold',
+                color: '#2F95FB',
+                backgroundColor: 'rgba(190,212,230,0.20)',
+                height: '16',
+                padding: '10',
+                align: 'center',
+                borderRadius: '8',
+                formatter: '{b}\n\n{d}%',
+              }
+            },
+            labelLine: {
+              show: false
+            },
+            data: [...state.projectItemData]
+          }
+        ]
+      }
+      cycloChart.setOption(option)
+      cycloChart.hideLoading()
+    }
+
+  </script>
+</body>
+
+</html>

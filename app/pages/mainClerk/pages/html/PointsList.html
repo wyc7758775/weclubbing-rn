@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="format-detection" content="email=no" />
+  <title>Points</title>
+  <style>
+    * {
+      -webkit-touch-callout: none;
+      /*系统默认菜单被禁用*/
+      -webkit-user-select: none;
+      /*webkit浏览器*/
+      -khtml-user-select: none;
+      /*早起浏览器*/
+      -moz-user-select: none;
+      /*火狐浏览器*/
+      -ms-user-select: none;
+      /*IE浏览器*/
+      user-select: none;
+      /*用户是否能够选中文本*/
+      padding: 0;
+      margin: 0;
+    }
+
+    main {
+      display: flex;
+      display: -webkit-flex;
+      flex-direction: column;
+      transition: all 0.3s;
+      /* background: url('./images/bg.png') no-repeat; */
+      background-color: rgba(1, 1, 1, 0.3);
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    .map-box {
+      height: 400px;
+    }
+
+    #container{
+      width: 100vw;
+      height: 100vh;
+    }
+
+    #map-main {
+      width: 100%;
+      height: 100%;
+    }
+
+    .count-box {
+      position: absolute;
+      bottom: 72px;
+      left: 0;
+      width: 100%;
+      height: 215px;
+      background-color: rgba(0, 0, 0, 0);
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: space-around;
+      background-color: rgba(0, 0, 0, 0);
+    }
+
+    .card .card-item {
+      width: 77px;
+      /* height: 113px; */
+      height: 164px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background-size: cover;
+    }
+
+    .card .card-item:nth-of-type(1) {
+      margin-top: 50px;
+      background-image: url('./images/partner.png');
+    }
+
+    .card .card-item:nth-of-type(4) {
+      margin-top: 50px;
+      background-image: url('./images/clerk.png');
+    }
+
+    .card .card-item:nth-of-type(2) {
+      background-image: url('./images/volum.png');
+    }
+
+    .card .card-item:nth-of-type(3) {
+      background-image: url('./images/count.png');
+    }
+
+    .card-item_count {
+      margin-bottom: 2px;
+      font-size: 1.1rem;
+      color: #FFE3AB;
+      padding-top: 30px;
+    }
+
+    .card-item_count .unit {
+      font-size: 0.57rem;
+    }
+
+    .card-item_name {
+      font-size: 0.6875rem;
+      color: #A7D9FB;
+    }
+
+    #chart-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: absolute;
+      left: 25px;
+      top: 80px;
+      color: #B1C1FF;
+      font-size: 11px;
+      z-index: 100;
+      padding: 6px;
+    }
+
+    #chart-panel .back {
+      padding: 6px;
+      border-radius: 12px;
+      background: linear-gradient(138deg, #653bee 0%, #3d47d6 100%);
+      display: none;
+    }
+    #chart-panel .defaultBtn {
+      font-size: 0.8rem;
+    }
+    #chart-panel .reset {
+      padding: 6px;
+      border-radius: 12px;
+      background: linear-gradient(138deg, #653bee 0%, #3d47d6 100%);
+      margin-left: 10px;
+    }
+    .mask {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      right: 0;
+      background-color: rgba(1, 1, 1, 0.5);
+      /* background-image: url('http://izsyue.com/assets/h5-project/img/mainStore/map_bg3.png'); */
+      filter: blur(20px);
+      z-index: 9999;
+    }
+  </style>
+</head>
+
+<body>
+  <main id="container">
+    <section class="map-box">
+      <div id="map-main" class="echartBox"></div>
+      <div id="chart-panel">
+
+      </div>
+    </section>
+    <section class="count-box">
+      <div class="card">
+        <div class="card-item">
+          <div class="card-item_count">
+            <span class="count" id="partner">0</span>
+            <span class="unit">人</span>
+          </div>
+          <div class="card-item_name">旗下精英数</div>
+        </div>
+        <div class="card-item">
+          <div class="card-item_count">
+            <span class="count" id="volume">0</span>
+            <span class="unit">单</span>
+          </div>
+          <div class="card-item_name">总销售单量</div>
+        </div>
+        <div class="card-item">
+          <div class="card-item_count">
+            <span class="count" id="count">0</span>
+            <span class="unit">元</span>
+          </div>
+          <div class="card-item_name">总销售额</div>
+        </div>
+        <div class="card-item">
+          <div class="card-item_count">
+            <span class="count" id="clerk">0</span>
+            <span class="unit">人</span>
+          </div>
+          <div class="card-item_name">已服务客户</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@4.8.0/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js?v=1598903772045"></script>
+  <script
+    src="http://webapi.amap.com/maps?v=1.3&key='86ffd020c0b9951bf2e992a592e26bba'&plugin=AMap.DistrictSearch"></script>
+  <script src="http://webapi.amap.com/ui/1.0/main.js"></script>
+  <script src="https://www.echartsjs.com/resource/echarts-gl-latest/dist/echarts-gl.min.js"></script>
+  <!-- <script src="./js/count.js"></script> -->
+  <!-- <script src="./js/util.js"></script> -->
+  <script>
+    const isIphoneX = () => {
+      const xSeriesConfig = [
+        {
+          devicePixelRatio: 3,
+          width: 375,
+          height: 812,
+        },
+        {
+          devicePixelRatio: 3,
+          width: 414,
+          height: 896,
+        },
+        {
+          devicePixelRatio: 2,
+          width: 414,
+          height: 896,
+        },
+      ]
+      if (typeof window !== 'undefined' && window) {
+        const isIOS = /iphone/gi.test(window.navigator.userAgent);
+        if (!isIOS) return false;
+        const { devicePixelRatio, screen } = window;
+        const { width, height } = screen;
+        return xSeriesConfig.some(item => item.devicePixelRatio === devicePixelRatio && item.width === width && item.height === height);
+      }
+      return false
+    }
+    
+    if (isIphoneX()) {
+      document.getElementById('chart-panel').style.top = (80 + 44) + 'px'
+    }
+    
+    function Count({
+      start = 0,
+      end = 100,
+      interval = 0,
+      limitTime = 0,
+      callback
+    }) {
+      // 每帧所需的时间(ms)
+      // 按照MDN介绍，通常是每秒60帧
+      const frameTime = 1000 / 60;
+
+      // 帧数
+      let frameAmount;
+
+      // 步长
+      // 即每次的累加值，默认: 1
+      let frameStep = 1;
+
+      // 计数器
+      // 当指定interval时，计数器才起作用
+      // 作用：用于与interval比较，等于interval时，执行回调，然后清零重新计数，达到控制速度的效果
+      let counter = 0;
+
+      // 如果指定了limitTime，则重新计算步长
+      if (limitTime && !interval) {
+        let length = end - start;
+
+        // 指定时间内可以完成多少帧
+        frameAmount = limitTime / frameTime;
+
+        // 帧数与真实长度取两者之间最小值
+        if (frameAmount > length) {
+          frameAmount = length;
+        }
+
+        frameStep = Math.round((end - start) / frameAmount);
+      }
+
+      // 帧的回调函数
+      function step() {
+        let req;
+
+        // 方式1和2的公共逻辑部分
+        function commonLogic() {
+          start += frameStep;
+
+          // 防止最后一次累加时出现数字越界的情况
+          if (start >= end) {
+            callback(end);
+          } else {
+            callback(start);
+            window.cancelAnimationFrame(req);
+            req = window.requestAnimationFrame(step);
+          }
+        }
+
+        // 方式1：按时间间隔
+        if (interval !== 0) {
+          counter++;
+
+          if (counter === interval) {
+            commonLogic();
+            counter = 0;
+          } else {
+            window.cancelAnimationFrame(req);
+            req = window.requestAnimationFrame(step);
+          }
+          // 方式2：按指定时间
+        } else {
+          if (start < end) {
+            commonLogic();
+          }
+        }
+      }
+
+      window.requestAnimationFrame(step)
+    }
+
+    const SKIN_CONFIG = {
+      'card_control': {
+        bgImg: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/map_bg11.png', 200), // list背景图片
+
+        icon1: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg1.png', 80),
+        icon2: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg2.png', 80),
+        icon3: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg3.png', 80),
+        icon4: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg4.png', 80),
+      },
+      'card_51': {
+        bgImg: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/map_bg2.png', 200), // list背景图片
+
+        icon1: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg1.png', 80),
+        icon2: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg2.png', 80),
+        icon3: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg3.png', 80),
+        icon4: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg4.png', 80),
+      },
+      'card_52': {
+        bgImg: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/map_bg3.png', 200),
+
+        icon1: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg5.png', 80),
+        icon2: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg6.png', 80),
+        icon3: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg7.png', 80),
+        icon4: onChangeImgSize('http://izsyue.com/assets/h5-project/img/mainStore/total_bg8.png', 80),
+      },
+    }
+    const SKIN_ARRAY = ['card_control', 'card_51', 'card_52']
+    function onChangeImgSize(data, target) {
+      let resData = `${data}?x-oss-process=image/resize,w_${target}/format,webp/quality,q_90`
+      return resData
+    }
+    /**
+     * 暂时是三套皮肤，但是总店的话都是一个样子
+     */
+
+    function getPointsConfig({ skinId }) {
+      let tempConfig = SKIN_CONFIG['card_control']
+      if (SKIN_ARRAY.includes(skinId)) {
+        tempConfig = SKIN_CONFIG[skinId]
+      }
+      return tempConfig
+    }
+
+    const ICON_UP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAADDCAYAAADeOHK+AAAABHNCSVQICAgIfAhkiAAAE3BJREFUeF7lnXmcFdWVx3+n6q290NKs3bxeEVHxg8YlEzSjgxM3JAMC/UBQGLegIZOQTEZnJjFpTRwnTnRMolEUFwRZXjcgI+KWiGRGRQVjiC3dLL0+mr2x6eVtVXXnc9/rbt7rrldVr9uuT+ZOfT79B7zavnXOPffec869h2DzwRgo+ZFEYHa+QsrDh/vBCdjKfs+sZHZC2wzMCKiSUj9shUZEtknZZuBKCbiqH/AOjahSG27t6r2/vcCBgIwpkFPgaqCS36+KCcwCMg7kOFLgzu5UiEQF3l7pQGlJKnBjk0LTKxUxJbxrhRPjRqYCHz2l0KVLY2IC1wRcUMLOFDiHJ0ZT/FExgfdvcyPamQrsyonRpBkRMYEbXvAgJz8VuLMtRmW3hcUEbgl4kZWTCtzdGaMif0hM4NYVWfCMTAUOn4pR4dJuMYGPvJSNiOxKgXOrURq/uEtM4NrncpGdmyrhro4YnXtHh5jA+9eMgDcrFTjUHaNJt5wWE/hgIA9ebz/gUIwm+tvFBN7z8khk9QPuDsVo6qJTYgK3BPIRU1Il7HTwbqlNTODgplG6wL45J8UEbl07Gk53qoRjkRgVLjwhJvCRTWN1JTx+zjExgRsC4+GUU6eHMVWhMv8RMYEbVxfA6egHrChUeuthMYFbAhMg9/NpqVCpyH9ITOCDq4ohuVK9llpUo4lLmsUErn+5BJKzH3BMo/JFTWICNwbKQHKqa5hLuOzmRjGBmzdPHADGNEYlc+vFBG4JnK0HRkX+A2ICB9efowvsW7BPOOB45LA1oAuMQv8+uyKItsWWGKuUcPgCfeCCz/bZFVCzGXjqZF3VLdhTJx4wjyuVX6APXPzZXvGA2QonWvL0gQ/W1toVULNRpVc4ERx5rq5K+07VEtkTULMZeNR5+sAn94oHzANpjk59YCVnr10BNfskzONKqqSv0rJWa1d8yV5gSdaXsKbuFQ+Yx5U0j76EpXCtXfEl+yTM40pZ2frA3V21dsWX7AM+viUX4Yi+Snvce2nMLFsCajYDx87X7ZY8zs/FA24L5KE7jdHKUvdSvj0BNfskzONK5NAfWjKlzq74kr3AGtNvwxLxbsmWgJp9wDyuFHPoW2mnUmtXfMk+4Pq14+Bw6jsAlNg+Kl941A43j33AR9eOg+rWb8NypI7GiQbMA2kO0ldphdXaFVCzT8LNWwohKfoS1hx1VDyrVSyVPrSuCEyepAtF6n6acHOLgMAOfaNFyj7xgBvWlUJKI2FN3W9XfMnGNrx+IiAPjC3F9Vg9SMULDoql0vFAmqobWwLkA1R8k2DAwU3ngKFcX4rKAbsCavapdOP68wAq0wXW6CCV++vEUummwPmQoQ+sooFK/J8LBrx2CmRnGuBYA5UsrBELuKV6KiSU6Ks0mqho3h6xgA9VfwUqK9aFkqmZJsz7o1jAjesvhkT6wBprptIFn4gF3Lz+MpDk04ViWpCKF3wsFnBw49fAtEL9yYPUSr65OwUDDkwDk9IAa63k838gFnBj1eUgTNBXaRyi0or3xQKu33AlZHm8LpSqHqHy+X8QCzi4YTqIxupLmB0j3/ztggEHrjYG9r8jFnBz1bUgNlpfwnSCiiveEgu4ZcMMQBqpD6WdoqL528QCbgzcCDkNsKqdolL/a2IBBzfeCCA/DVQb+eYKBty8YTYY8vRHWmin4vmviCXhpsA8EHLSDDw6qcRfLRhwVYUxcEWVWMDN1TcD8KaBClHxvHViATdVLYaE1OXwvYQaolRS8ZJgwNVLjIHnrRILuCVwB9BvVVovIUOUiv0vigUcrFqaFojx5XgVKwUDrr7bCIh8854WC7i56tuGwMUVvxUGmPGNw1okQwmjSHvajo3EbIktsf2/dsNTeJehBMOtz9Kk7w77rks2Ahd8yxj48DPiALe+mgU1ZCLhI0+LAxzfksZ9u6GEJc8zVPjNYd91yR6VPrlmBEIePvBIf3jDz9Go4d+Tx07gO02AV4oDzFOHGRmrNLHn7ciotUfCB14aC7dniaGEI+FVdPbiYd/AxB7g+A4t6t8bAjvlF8mGHVvsAW5eVwhy3GoIzJTVVHzzsOdb2gPcGihGjBYZS5i9TIX+Yd/Pwz5ghW4xBHawNeIA8w1LXE5j4GhsjR0bmNgj4eb1EyHJ3ImX/tDUdXbkW9oDfCgwGYz8hsDEAjRh+LPx7AFuWHsuHM75hsBKbAOVLawdbieAPcDN6y8AyfOMuyW1mooXfCYGcDBwEZh0k7FKa5vJ5/9UDODGdV+Bw2EMrCibqfTmYc/Gs0el41l40hxjK61tsiMbzx7glsBXwWiWiZXeQkX+j8RQ6aYNV4AkHhBPfzDtNSqZ/54YwIc2XgGwmcYwtJUmzBUEuKXqbwDcYCK916mo4l0xJNwUuAYSrjE2WnibSvxviwHcvP5akGwMzNS3qXjBsOdq2WSlq2eA2NUmEn7LjuQ0e4B5Bg+kKw2BJfZ78g1/rpZNwNWzAXaViZXeQcXzhj11yR7glsBNgGQCrO2gIv9mMYxWcIMfTLrCZPLwHvnmB8QAbtpwC4j+ynikxT6kkvlrxAAOBm4FMwEm9iH5/KvFAG6uvh0Su8QYhu0UBziewUMXmkwedlOR/zkxJByMZ/AYAwN/siOTx55uKRi4BwwXGVtpfEo+/1NiSLgl8D2Appi04Roq8v9KDOBDVT+EBv1NS3oJJdTRhIpfigHcUv1PgAkwUEdF8/5DDODGqh9DSrfhQQ+ihnoqrfi5GMAt1Q+AQX/tcC8hoZmK5v1UDOBg1YOACTDQTL6Kn4gC/DOLwPeLAdwUeAQSFRh7PNhhKvHfKwZwS+BxgPTXHfYRshNU5F8uCHDVr6wBV3xPDODmqqdApL8qrZeQsXYqrrjn/yww4+Wzv+51o6vdAZfztyDK4jXiEa8UH//jB/8XAy+Zzlg3orFvIztPQcHMMBENS13xL3XywNh2Bw4cygJleeBKrpwVewxg6RZp9bBTCHD+oE/CTmcMnW0RnD2hm2j6l1aBesjA8YIVR6d50dGeBXe/AnB9bx99AqDUSloDdZcDf19XpSORGHLzujHug9BQyyMMCZjxxO/uWE6qNHVemaIrTNsmIwVwLjM8L6oqyHJ2DiWvelDAjNcCz83Ngzdbf2ld/7eWos+YAvMTNJfxMoHem4S6omgt+IKmZ67qGQMzvvV5OHsEJIf1aylibREWcxvnVCd/NU1haO86TRdmVsrX8kszxgjBqpFgbo8lafWepChOOFVri7Bi8t1wODKrGM/kEIpnfmG1mo8l4LhhOnD+qPRGyeATELKAyBPWPpL7O2DIfN0DN2pnf37SikEzBY73pxc7RpkapnREceDok9aAXcsGBcxvzg3aJ8pJ8vtVo2cZAsfV+EDV6EFJtvepknYemPIYGLwg5gaDG9SzjpghCiACUASEECB/F0zeb+3j6JzFJT3Jf4L4gCbNYQy8d9MoZMvujF9AjUyFRNdBYlPBaDwIRRbv0Qywo9BoDzT2JmR35tvGMTlEJTPT1jNOC8x4mYIQci2+aOI0JeKDjDsg0deSruMDDqvAfEPeM6Mqje2EiufgcAczeg8vOtJVFdAFZryQjDs2yvJDNDUPpN4KiV0PkJx8Xag77A7HlJKOzpBDVRlpTKVwRIkXe/S4HZpEMnO6ZC3b61Y9TkeTN8vTb/0hU6HRG2Dyakiy9dLbalsbld0W7s8wADhupC7DGMju1AqU6eg5rKTeD0KK3/mjT/fnvbuzZtTp0905C2f/taVvt/aV/8aIEVmdM6ZffOyCycWdKRdp2p8hyQ+AObss3UyNaPgYx/sbsYHADZvPgixlWbopixRAwkPAGW/GZ3XNOdu2fzK2qeV4fM+O0fkjsGCWcWi491nrt7yHE22JgvElRWMGgjPWBOZ8ACRZq2arat1UdtMXySwpwKwm4EKu28Qz0XM5U6eA4pLtm+euXPc73x8/a0jZfmZM/gjMn/V1S99vw5b/wfEe4N4Lpl0y+fgtc648A8hYO8hxv2VrfuzIcbr0TLWuVGBe41uzYJV538oivwZRfMu3ru6Q/ORLb5b0SjWZbvzYs1Ax83JLwFVb38eRYykC6ZP2ssXXNWVneRN9LGMHQdJ9ltRbUiOUVKO8D9iydLnBcSsPgqR4vJfDPvbMq+VHjrfrznd9BfmYc0Oy0U7Pvun1nQge1q9vMX5MXugH3/pm/RlobRcijp/C7TB3FHRETtAUP+/z+zwPYJalG50B4B96X/uRp18p15Ns7+++glGYO8Ma8MZtHDh9wXjeru+9e3ZyYdffgLnM9+FKknJcwvE1+k3yWNMZUDSSBRee7/VP6bXZ/vL7MoH5vS+/ZPKJRXOuTKxgi7dn9+2mw1E+syr581E+1k4A127JRZaVQUbkNlBidQq3xk+99GaaDbLPYJf6xmL29V+11IZfeeMjNAbN11ves/i6+r5ui7EA4H7B9AGu9nZetSsBbEWdJaUYmvoEiJz8GjNV7n2BiaXj8XfXXAavx9X353bFb4FINIZQONr3919vf4yDjeYF41NUm7EYJOed0CTjL9Wj1gngxo0FpuqMM9Llg4pVVe/qb53c71NPmVyEJfOmIzvLeEje1R3BqurtqKmzVu4hYylrCqPSuYfJsnWmyDMAxcfEv3hqc3lz8IT+ZmBJwNxCL1tyA0bkWhvHnO7oxpOrXk9rqZO/ZbFvdOd999zUY8BYC5jb3D3ErTWrCeQg1z3CsA1QxAfQs73d0L0PrTFJXwC8Xhf+ZdkcjMrPbP5xsq0DDz+5CaFQvBcxPB750S01fd0U2F1gJpOMjshpYlaGkizqh4Tb+NN3fFCTH9j6vv62yUmvt3TRNZh6fmnif0zdDD0X9sxid+6uw+pN5ju3+mdeHrxq2pREx63hBZDLOHWRDzVZ66ujoWjG3kcW/mdIieTQ3zy/raT24CHDsMmksgIsv9NkiYOJ9B5fuRX7G4yHzBdNKTt118JvJBq9pu0Aef7d8LbccDG+XD2aHCXQuYSivwAw1Wr7vfFvL8GMqy8200jD37e98wle+/1uw3NS2zH2gLnuM7zApSrE6reMgyPNxl59V0deBNE4/s+fPR6YlG4Y2Xv68jtvxKSy5K2kM9RpAPsbWvH4SuOtLvlw8/7l/h6XkAXDpUAlS10SRbcACT/Ush89G5e00fHLHy+G15u5Zyj5nqFQBD/8ufk2eU8+dFfCDaSxLpDbeEEn75osAbNINSTKFgPYikon9cEP/mfVpKMnvjCMBA5UaTOdGPi7FZUeN/qs0E++X5GhSv+/M1oZdkvPrv1d0ac1DWm2TU5I6i+2W3JIUXsGHhlq9M5P9mH1xh2mVw1u4DGMQ8t/XTYH+SMzG1q2nerAvw3r0NKq426Qk4eli661DM1hV7z81vBOHrjeWOyalkKi2fx8q5N/fi6fRCyec9WZcXUaReVqXL3tA0uTBn6LQU8P48BWHADcBw2shERxB73VKWIvHzdk55QXYlLZePjGJ4IawSMnsb/hCPbVt5qOm5O/U8qQUmMamHQ7JKdx7dMUB4CVdsyfKEV5/Da+0jsTKZtanwxPSJEu4TVoLvP4M58aTvF3ZubEY7GRII2Pq+PDzJc3/aHw/d111hz3GUKlO72fEy8KhiUg90BndvIN4k489RjfKPSMX7rljXywiHk6A4v0teXBqPZQuPvNjuLuVksOPHKHqej6+Lw5c0e8FnFDwsMgileL5o74R1dsLTcbbg4FlF/Lh5H/uHTmGUc8WB0U572QJXPXiJ4j3rLx4ifyiKGsPgokqutw6CdWvVFixc81GHAu2e8suT451HIYqrQcsjMReTM60oVa4sBslxMth8aY3SPxuzIB0B5NDqYNR5tOabOJlzwN5lxuOYJYNOE40aV9mUFDC5dqsXGQtPtB1FeTlFvv197ZPXao0uZSvfHqS1LjxIzVQ3I+YOqD7pWYWbg0/gErKyUsOX+s5YC4i9yIRu4DYVqyZgwWXBc0ceMPobKHIbmt7VDMA+KrPj9GlZUpwTb9lIeGFzyQ89OVGRmo8SQRtMg3QNqdIEpx+fL2vetP9Xn7Gg5nt7V3OCNhRe41cNwQuT0ONT8vN3ZOWUHXpReWt59xu/Y8hqsw6HmQ5y0wLW12zoCXijhP0qQZAz5O+qSWk9tGoCtm6mxPeZAXuQhH+B601wJk1ZGVxmQwBtDb8LhWIoQOa3al56xMk1p6b86s9s3930ZWp0CNzQLoMhCZ9+3J1zMWBtguyM5XoMqZl/fsUiN03py0MdfhT0zTYtMA7XLI8TBNFhjLAVHCgcDYKRC6AOriUxgw6X3AOfgdl+IpiBUniGhwiWmJd6qUcHDq6EGnHmaki0M4maceTtxzwizf0lI7G1Jy6RAYLF/qkKIo2N1mBsvvZwk4IelBpg9bfutBnjgc6cMpNoVPJbPlXPN48iABrF7GZ0CertM8qm/1kowknAK9fbsDhYfPsrwEIJM3snKunUsAUsB3rciCb0yOaTDOCoSVc1yqguDxTrp0aeZJ5D33t9yGjd6HtQS8CCNnSHnVRg/g3Y0HnVTkD1n5LkbnfCnAfQOVtAu1BvGavJth3eG/uIVa6VAYYxIOb/XEl+I5siU4YhJkrwQpJiHMEinGHlKhOTWoIQ2KU4PSpQ33Urz/BZdi0MxQiLouAAAAAElFTkSuQmCC'
+    const ICON_LOW = 'data:image/png;base64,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'
+
+    // init () // 浏览器测试需要开启
+    let state = {
+      partnerNumber: 0,
+      clerkNumber: 0,
+      volumeNumber: 0,
+      countNumber: 0,
+
+      provinceDataArray: [],
+      cityDataArray: [],
+      skinId: 'card_control',
+      backupsPointData: [],
+
+      initLineData: [],
+    }
+    let backupsLintData = []
+    let isShowEffect = true
+
+    function init(data) {
+      let currentData = JSON.parse(JSON.stringify(data))
+      initData(currentData)
+      initOriginFont(currentData)
+
+      getStyleBg()
+
+      accumulationNumber()
+
+      initBody()
+      initMap({ isReset: false })
+      sendHeightRn()
+    }
+
+    function initData(data) {
+      const { partnerNumber, clerkNumber, volumeNumber, countNumber, provinceDataArray, cityDataArray, styleId, initLineData = [] } = data
+      state = {
+        partnerNumber, clerkNumber, volumeNumber, countNumber, provinceDataArray, cityDataArray, initLineData
+      }
+      // state.partnerNumber = partnerNumber
+      // state.clerkNumber = clerkNumber
+      // state.volumeNumber = volumeNumber
+      // state.countNumber = countNumber
+      // state.provinceDataArray = provinceDataArray
+      // state.cityDataArray = cityDataArray
+
+      state.skinId = styleId
+      // state.initLineData = initLineData
+      backupsLintData = initLineData
+    }
+
+    function initOriginFont(data) {
+      const { pixFont } = data
+      
+      document.documentElement.style.fontSize = (pixFont * 16)  + 'px'
+    }
+
+    function innerDataToHtml(el, value) {
+      let currentValue = value
+      if (value > 1000000) {
+        currentValue = `${parseInt(value / 10000)}万`
+      }
+      document.getElementById(el).innerHTML = currentValue
+    }
+    function getStyleBg() {
+      const { bgImg, icon1, icon2, icon3, icon4 } = getPointsConfig({ skinId: state.skinId })
+      innerStyleToBgById('container', bgImg)
+      innerStyleToBgByClass('.card-item', icon1, 0)
+      innerStyleToBgByClass('.card-item', icon2, 1)
+      innerStyleToBgByClass('.card-item', icon3, 2)
+      innerStyleToBgByClass('.card-item', icon4, 3)
+    }
+    function innerStyleToBgById(el, value) {
+      document.getElementById(el).style.backgroundImage = `url(${value})`
+    }
+    function innerStyleToBgByClass(el, value, index) {
+      document.querySelectorAll(el)[index].style.backgroundImage = `url(${value})`
+    }
+
+    function initBody() {
+      const bodyHeight = window.screen.height
+      const mainBox = document.querySelector('main')
+      const mapBox = document.querySelector('.map-box')
+      mainBox.style.height = bodyHeight + 'px'
+      mapBox.style.height = bodyHeight + 'px'
+      document.body.addEventListener('touchmove', function (e) {
+        e.preventDefault()
+      }, { passive: false })
+
+      function hasParent(element, parentClass) {
+        var ele = $(element)
+        while (!ele.is("body")) {
+          if (ele.hasClass(parentClass) && false) {
+            return true
+          }
+          ele = ele.parent()
+        }
+        return false
+      }
+    }
+    function sendHeightRn({ type = 'init', data = '' }) {
+      if (window.postMessage) {
+        window.postMessage(JSON.stringify({ type, data }))
+      }
+    }
+
+    function accumulationNumber() {
+      const { partnerNumber, clerkNumber, volumeNumber, countNumber } = state
+      Count({
+        end: partnerNumber,
+        limitTime: 3000,
+        callback: (num) => {
+          innerDataToHtml('partner', num)
+        }
+      })
+      Count({
+        end: clerkNumber,
+        limitTime: 3000,
+        callback: (num) => {
+          innerDataToHtml('clerk', num)
+        }
+      })
+      Count({
+        end: volumeNumber,
+        limitTime: 3000,
+        callback: (num) => {
+          innerDataToHtml('volume', num)
+        }
+      })
+      Count({
+        end: countNumber,
+        limitTime: 3000,
+        callback: (num) => {
+          innerDataToHtml('count', num)
+        }
+      })
+    }
+
+    let myChart = null
+    function resetMap() {
+      myChart.clear()
+
+      changeBackTextValue('none')
+      
+      initMap({ isReset: true })
+    }
+
+    function changeBackTextValue({type = 'none'}) {
+      document.getElementsByClassName('back')[0].style.display = type
+    }
+
+    function initMap({ isReset }) {
+      let parentInfo = [{
+        cityName: '全国',
+        code: 100000
+      }]
+      let geoJson = {
+        features: []
+      }
+      
+      if (!isReset) {
+        $('<div class="back defaultBtn">返回大地图</div>').appendTo(
+          $('#chart-panel')
+        )
+        $('<div class="reset defaultBtn">重置地图</div>').appendTo(
+          $('#chart-panel')
+        )
+        if(state.skinId === 'card_control') {
+          $('.defaultBtn').css({
+            'background': 'linear-gradient(138deg, #3F89D4 0%, #2852C5 100%)'
+          })
+        }
+        if(state.skinId === 'card_52') {
+          $('.defaultBtn').css({
+            'background': 'linear-gradient(138deg, #377CAE 0%, #1D4B6F 100%)'
+          })
+        }
+        if (!state.cityDataArray.length && !state.provinceDataArray.length) {
+          $('.reset').css({
+            'display': 'none'
+          })
+          $('<div class="mask"></div>').appendTo(
+            $('#container')
+          )
+        }
+
+        $('.back').click(function () {
+          if (parentInfo.length === 1) {           
+            return;
+          }
+          if (parentInfo.length === 2) {
+           
+            changeBackTextValue('none')
+          }
+          if (parentInfo.length < 3) {
+            sendHeightRn({ type: 'handleMapPoints' })
+          }
+          currentSymbolOffset = [0, '-35%']
+          parentInfo.pop()
+
+          isShowEffect = true
+          state.initLineData = backupsLintData
+
+          init(parentInfo[parentInfo.length - 1].code)
+        })
+
+        $('.reset').click(function () {
+          
+          isShowEffect = true
+          state.initLineData = backupsLintData
+          resetMap()
+        })
+      }
+
+      init(100000)
+
+      function init(adcode) {
+        getGeoJson(adcode).then(data => {
+          console.log(data)
+          geoJson = data
+          getMapData()
+        })
+      }
+
+      // 这里我封装了下，直接可以拿过来用
+      function getGeoJson(adcode) {
+        return new Promise((resolve, reject) => {
+          function insideFun(adcode) {
+            AMapUI.loadUI(['geo/DistrictExplorer'], DistrictExplorer => {
+              let districtExplorer = new DistrictExplorer()
+              districtExplorer.loadAreaNode(adcode, function (error, areaNode) {
+                if (error) {
+                  console.error(error)
+                  reject(error)
+                  return
+                }
+                let Json = areaNode.getSubFeatures()
+                if (Json.length > 0) {
+                  resolve({
+                    features: Json
+                  })
+                }
+                else if (Json.length === 0) {
+                  geoJson.features = geoJson.features.filter(
+                    item => item.properties.adcode == adcode
+                  )
+                  if (geoJson.features.length === 0) return
+                  return
+                }
+              })
+            })
+          }
+          insideFun(adcode)
+        })
+      }
+      function getSameNum(name, arr) {
+        let processArr = []
+        processArr = arr.filter(function (item) {
+          return item.name === name
+        })
+        return processArr.length
+      }
+      // 获取数据    
+      function getMapData() {
+        let pointData = []
+        geoJson.features.forEach(item => {
+          let value = Math.random() * 3000
+          let pointValue = 0
+          if (item.properties.level == 'province') {
+            pointValue = getSameNum(item.properties.name, state.provinceDataArray)
+          }
+
+          if (item.properties.level == 'city') {
+            pointValue = getSameNum(item.properties.name, state.cityDataArray)
+          }
+          pointData.push({
+            name: item.properties.name,
+            value: [item.properties.center[0], item.properties.center[1], pointValue],
+            cityCode: item.properties.adcode,
+            level: item.properties.level,
+          })
+        })
+        pointData = pointData.sort(function (a, b) {
+          return b.value - a.value
+        })
+
+        state.backupsPointData = pointData // 用于点击地区没有获取返回的问题
+
+        initEchartMap(pointData)
+      }
+
+      let currentSymbolOffset = [0, '-35%']
+      let distanceTop = isIphoneX() ? '30%': '22%'
+      // 渲染echarts
+      function initEchartMap(pointData) {
+        echarts.registerMap(parentInfo.length === 1 ? 'china' : 'map', geoJson)
+        const baseOption = {
+          toolbox: {
+            feature: {
+              dataView: {
+                show: false
+              },
+              magicType: {
+                show: false
+              },
+              restore: {
+                show: false
+              },
+            },
+            iconStyle: {
+              normal: {
+                borderColor: '#67D0FF'
+              }
+            },
+            itemSize: 15,
+            top: 20,
+            right: 22
+          },
+          geo: {
+            roam: true,
+            map: parentInfo.length === 1 ? 'china' : 'map',
+            zoom: 1.6,
+            scaleLimit: {
+              min: 1.2,
+              max: 4
+            },
+            left: '0%',
+            top: distanceTop,
+            itemStyle: {
+              normal: {
+                show: true,
+                areaColor: '#181B57',
+                borderColor: '#67D0FF',
+                borderWidth: 1,
+                shadowColor: '#67D0FF',
+              },
+              emphasis: {
+                show: true,
+                areaColor: '#2A5FBC',
+              }
+            },
+            label: {
+              normal: {
+                show: true,
+                textStyle: {
+                  color: '#fff',
+                  fontSize: 8
+                },
+                formatter: p => {
+                  let name = p.name;
+                  if (name.substring(0, 2) === '黑龙') {
+                    return '黑龙江'
+                  } else if (name.substring(0, 2) === '内蒙') {
+                    return '内蒙古'
+                  } else if (name === '广西壮族自治区') {
+                    return '广西'
+                  } else if (name === '香港特别行政区') {
+                    return '香港'
+                  } else if (name === '澳门特别行政区') {
+                    return '澳门'
+                  }
+                  return name
+                }
+              },
+              emphasis: {
+                textStyle: {
+                  color: '#fff'
+                }
+              }
+            },
+          },
+          series: [
+            {
+              name: '散点',
+              type: 'effectScatter',
+              coordinateSystem: 'geo',
+              data: pointData,
+              hoverAnimation: false,
+
+              rippleEffect: {
+                brushType: 'fill',
+                scale: 1.1
+              },
+              itemStyle: {
+                normal: {
+                  color: '#FFE3AB', // 地图点的颜色
+                  shadowColor: 'rgba(255,227,171,0.5)',
+                }
+              },
+              symbol: (value, params) => {
+                let icon = params.data.level === 'province' ? `image://${ICON_UP}` : `image://${ICON_LOW}`
+                return icon
+              },
+              symbolSize: function (val, params) {
+                // TODO:暂时处理，稍后整理
+                if ( params.data && params.data.level && params.data.level !== 'province') {
+                  if (val[2] === 0) {
+                    return 0
+                  }
+                  if (val[2] > 5) {
+                    return 40
+                  }
+                  if (val[2] < 3) {
+                    return 25
+                  }
+                  return val[2] * 6 + 5
+                }
+                if (val[2] === 0) {
+                  return 0
+                }
+                else if (val[2] == 3) {
+                  return [26.4, 92.5]
+                }
+                else if (val[2] == 4) {
+                  return [30, 81.4]
+                }
+                else if (val[2] > 5) {
+                  return [36, 111]
+                } else {
+                  return [18, 55.5]
+                }
+              },
+              symbolOffset: currentSymbolOffset
+            },
+            {
+              type: 'lines',
+              zlevel: 2,
+              effect: {
+                show: isShowEffect,
+                period: 2, // 箭头指向速度，值越小速度越快
+                trailLength: 0.3, // 特效尾迹长度[0,1]值越大，尾迹越长重
+                symbol: 'circle', // 箭头图标
+                symbolSize: 5, // 图标大小
+              },
+              lineStyle: {
+                normal: {
+                  color: '#1DE9B6',
+                  width: 2, // 线条宽度
+                  opacity: 0.1, // 尾迹线条透明度
+                  curveness: .3 // 尾迹线条曲直度
+                }
+              },
+              large: true,
+              largeThreshold: 2000,
+              data: state.initLineData
+            }
+          ]
+        }
+
+        myChart = echarts.init(document.getElementById('map-main'))
+        myChart.setOption(baseOption, true)
+
+        // 点击前解绑，防止点击事件触发多次
+        myChart.off('click');
+        myChart.on('click', echartsMapClick)
+      }
+
+      function echartsMapClick(params) {
+
+        if (parentInfo.length === 2) {
+          let pointData = state.backupsPointData
+          pointData.map(item => {
+            if (item.name == params.name && item.value[2] !== 0) {
+              sendHeightRn({ type: 'isComeTop', data: '' })
+            }
+          })
+
+          return
+        }
+        else if (!params.data) {
+          let pointData = state.backupsPointData
+          pointData.map(item => {
+            if (item.name == params.name) {
+              if (item.value[2] === 0) return
+              let routerParams = {
+                name: item.name,
+                level: item.level,
+                cityCode: item.cityCode
+              }
+              if (item.level == "province") {
+                changeBackTextValue({type: 'block'})
+                parentInfo.push({
+                  cityName: item.name.name,
+                  code: item.cityCode
+                })
+                
+                isShowEffect = false
+                state.initLineData = []
+                init(item.cityCode)
+              }
+              currentSymbolOffset = [0, 0]
+              sendHeightRn({ type: 'handleMapPoints', data: routerParams })
+            }
+          })
+        }
+        else {
+          // 如果当前是最后一级，那就直接return
+          if (parentInfo[parentInfo.length - 1].code == params.data.cityCode) {
+            return
+          }
+          let data = params.data
+          let routerParams = {
+            name: data.name.substring(0, 2),
+            level: data.level,
+            cityCode: data.cityCode
+          }
+          currentSymbolOffset = [0, 0]
+          sendHeightRn({ type: 'handleMapPoints', data: routerParams })
+          changeBackTextValue({type: 'block'})
+          parentInfo.push({
+            cityName: data.name,
+            code: data.cityCode,
+          })
+          isShowEffect = false
+          state.initLineData = []
+          init(data.cityCode)
+        }
+      }
+    }
+  </script>
+</body>
+
+</html>

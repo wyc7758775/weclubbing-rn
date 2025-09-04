@@ -1,0 +1,11 @@
+//详情页初始化数据
+export const PRODUCT_DT_INIT = 'product_dt_init'
+export const PRODUCT_DT_SUCCESS = 'product_dt_success'
+export const PRODUCT_DT_STAFF = 'product_dt_staff'
+export const PRODUCT_DT_SPECLIST = 'product_dt_specList'
+export const PRODUCT_DT_SPEC_CHANGE = 'product_dt_spec_change'
+export const PRODUCT_DT_COUPONLIST = 'product_dt_couponList'
+export const PRODUCT_DT_LOGISTICS_TEMPLE = 'product_dt_logistics_temple'
+export const PRODUCT_DT_LOGISTICS = 'product_dt_logistics'
+export const PRODUCT_DT_COUPONCOUNT = 'product_dt_couponCount'
+export const PRODUCT_DT_USE_BALANCE = 'product_dt_use_balance'

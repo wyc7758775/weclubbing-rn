@@ -1,0 +1,42 @@
+//
+//  PrefixHeader.pch
+//  weclubbing
+//
+//  Created by 韦海泽 on 2019/8/9.
+//  Copyright © 2019 Facebook. All rights reserved.
+//
+
+#ifndef PrefixHeader_pch
+#define PrefixHeader_pch
+
+#define UIScreenWidth     [UIScreen mainScreen].bounds.size.width
+#define UIScreenHeight    [UIScreen mainScreen].bounds.size.height
+
+#define kStatusBarHeight [[UIApplication sharedApplication] statusBarFrame].size.height
+#define kNavBarHeight 44.0
+#define kTabBarHeight ([[UIApplication sharedApplication] statusBarFrame].size.height>20?83:49)
+#define kTopHeight (kStatusBarHeight + kNavBarHeight)
+#define kTabNavHeight (kStatusBarHeight + kNavBarHeight + kTabBarHeight)
+
+#define ColorWithRed  [UIColor colorWithRed:234 / 255.0 green:176 / 255.0 blue:66 / 255.0 alpha:1]
+
+#define FuCaiBtnheight 100
+
+#define RGB(x,y,z,a) [UIColor colorWithRed:(x/255.0) green:(y/255.0) blue:(z/255.0) alpha:a]
+
+
+//设备号
+#define iOSDeviceNumber @"ios"
+//版本号
+#define iOSTheVersionNumber @"1.0.2"
+
+#define EaseMobAppKey @"1127170520115483#weihaize"
+
+#import <Hyphenate/Hyphenate.h>
+#import "TXLiteAVSDK_Professional/TXLiteAVSDK.h"
+
+#define API_BASE_URL_STRING @"https://www.wooncai.com/app/m/"
+#define API_BASE_URL_MSG_STRING @"http://intranet.vicpalm.com:8429/weclubbing"
+
+
+#endif

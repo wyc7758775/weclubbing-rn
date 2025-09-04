@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <title>ECharts</title>
+  <style>
+    * {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      -khtml-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .defaultFont {
+      color: #082841;
+      font-size: 0.7rem;
+    }
+
+    .count {
+      font-size: 1.2rem;
+      color: #2E6DFF;
+      font-weight: 900;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    section {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .cyclo-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cyclo-title .line {
+      width: 60px;
+      height: 2px;
+      opacity: 0.5;
+      border-radius: 1px;
+      background: linear-gradient(90deg, #2f95fb, rgba(0, 128, 255, 0.00) 71%);
+    }
+
+    .cyclo-title .lineLeft {
+      transform: rotate(180deg);
+    }
+
+    .cyclo-title .name {
+      margin-left: 20px;
+      margin-right: 20px;
+    }
+
+    .cyclo-title .name .count {
+      color: #2f95fb;
+      font-size: 1.3rem;
+    }
+
+    .cyclo-title .name .subtitle {
+      color: #082841;
+      font-size: 0.8rem;
+    }
+
+    .cycol-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .echartBox {
+      width: 100vw;
+      height: 267px;
+    }
+
+    .cyclo-list-card {
+      width: 90%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -20px;
+      /* margin-left: 32px; */
+    }
+
+    #cyclo-list {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cyclo-item-box {
+      display: flex;
+      align-items: center;
+      /* justify-content: center; */
+      margin: 10px 0px;
+      width: calc(100% / 3);
+    }
+
+    .cyclo-item-box .item-color {
+      width: 9px;
+      height: 9px;
+    }
+
+    .cyclo-item-box .item-name {
+      color: '#083658';
+      font-size: 0.7rem;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <section class="cycol-box">
+      <div class="cyclo-title">
+        <div class="line lineLeft"></div>
+        <div class="name">
+          <span class="count" id="projectNumber">0</span>
+          <span class="subtitle">大经营范围</span>
+        </div>
+        <div class="line lineRight"></div>
+      </div>
+      <div id="cyclo-main" class="echartBox"></div>
+      <div class="cyclo-list-card">
+        <div id="cyclo-list">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.0.1/dist/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts/map/js/china.js?v=1598903772045"></script>
+  <script>
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden' // 手机版设置这个
+    const colorList = ['#94EFF2', '#23D9E7', '#0E95B8', '#A5DBFF', '#5ABDFF', '#2F95FB', '#1C64C5', '#7276E5', '#4A4FD2', '#3E41A7']
+    const state = {
+      projectChant: ['项目一', '项目二', '项目三'],
+      projectItemData: [
+        { value: 335, name: '项目一' },
+        { value: 310, name: '项目二' },
+        { value: 234, name: '项目三' }
+      ]
+    }
+
+    function init(data) {
+      let currentData = JSON.parse(JSON.stringify(data))
+      innerDataHandle(currentData)
+      initOriginFont(currentData)
+      initState(currentData)
+      startShowChart()
+      sendHeightRn()
+    }
+
+    function innerDataHandle(data) {
+      const { navName, projectNumber } = data
+      isShowCircleBox(projectNumber)
+      innerDataToHtml('projectNumber', projectNumber)
+    }
+
+    function initOriginFont(data) {
+      const { pixFont } = data
+      document.documentElement.style.fontSize = (pixFont * 16) + 'px'
+    }
+
+    function isShowCircleBox(e) {
+      const circleBox = document.querySelector('.cycol-box')
+      if (!e) {
+        circleBox.style.display = 'none'
+      }
+    }
+
+    function initState(data) {
+      const { projectChant, projectItemData } = data
+      state.projectChant = projectChant
+
+      state.projectItemData = projectItemData
+    }
+
+    function innerDataToHtml(el, value) {
+      document.getElementById(el).innerHTML = value
+    }
+
+    function sendHeightRn() {
+      setTimeout(function () {
+        if (window.postMessage) {
+          let height = document.body.clientHeight
+          window.postMessage(JSON.stringify({ type: 'getHeight', height: height }))
+        }
+      }, 100)
+    }
+
+    function startShowChart() {
+      startCycloChart()
+    }
+
+    function startCycloChart() {
+      getProjectDom()
+      const cycloChart = echarts.init(document.getElementById('cyclo-main'))
+      autoSwitchChart(cycloChart)
+      cycloChart.showLoading()
+      const option = {
+        tooltip: {
+          show: true,
+          trigger: 'item',
+          formatter: '{a} <br/>{b}: {c} ({d}%)',
+          textStyle: {
+            color: '#082841',
+            fontSize: 10
+          }
+        },
+        legend: {
+          type: 'scroll',
+          left: 'center',
+          bottom: 'bottom',
+          show: false,
+          pageIconSize: 20,
+          data: [...state.projectChant]
+        },
+        series: [
+          {
+            name: '类型',
+            type: 'pie',
+            center: ['50%', '50%'],
+            radius: ['45%', '55%'],
+            clockwise: true,
+            avoidLabelOverlap: true,
+            label: {
+              show: false,
+              position: 'outside'
+            },
+            emphasis: { // 中间文字的体现
+              scale: true,
+              scaleSize: 15
+            },
+            itemStyle: {
+              normal: {
+                color: function (params) {
+                  return colorList[params.dataIndex]
+                }
+              }
+            },
+            data: [...state.projectItemData]
+          }
+        ]
+      }
+      cycloChart.setOption(option)
+      cycloChart.hideLoading()
+    }
+
+    function getProjectDom() {
+      if (!state.projectItemData.length) return
+      state.projectItemData.map((item, index) => {
+        document.getElementById('cyclo-list').appendChild(createNode(item, index))
+      })
+    }
+
+    function createNode(item, index) {
+      let tempIndex = index > 9 ? index % 10 : index
+      const testString =
+        `<div class="cyclo-item-box">
+            <div class="item-color" style="background: ${colorList[tempIndex]}"></div>
+            <div class="item-name">
+              ${item.name}
+            </div>
+          </div>
+        `
+      let tempNode = document.createElement('div')
+      tempNode.innerHTML = testString
+      return tempNode.firstChild
+    }
+
+    function autoSwitchChart(myChart) {
+      let index = 0
+      let timer = setInterval(function () {
+        myChart.dispatchAction({
+          type: 'hideTip',
+          seriesIndex: 0,
+          dataIndex: index
+        })
+
+        // 显示提示框
+        myChart.dispatchAction({
+          type: 'showTip',
+          seriesIndex: 0,
+          dataIndex: index
+        })
+
+        // 取消高亮指定的数据图形
+        myChart.dispatchAction({
+          type: 'downplay',
+          seriesIndex: 0,
+          dataIndex: index == 0 ? state.projectItemData.length : index - 1
+        })
+
+        myChart.dispatchAction({
+          type: 'highlight',
+          seriesIndex: 0,
+          dataIndex: index
+        })
+        index++
+
+        if (index > state.projectItemData.length) {
+          index = 0
+        }
+      }, 2000)
+    }
+
+  </script>
+</body>
+
+</html>

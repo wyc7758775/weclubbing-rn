@@ -1,0 +1,1 @@
+export const AGREEMENT_LIST = 'agreement_list'
